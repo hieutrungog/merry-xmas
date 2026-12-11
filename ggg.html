@@ -60,8 +60,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #caption.out,#caption.zoom-hide{opacity:0}
 
 #finaleBox{position:absolute;left:0;right:0;top:50%;z-index:6;text-align:center;padding:0 24px;pointer-events:none;
-  opacity:0;transform:translateY(-48%) scale(.98);transition:opacity .35s ease,transform .35s ease}
+  opacity:0;transform:translateY(-48%) scale(.98);transition:opacity .45s ease,transform .45s ease}
 #finaleBox.show{opacity:1;transform:translateY(-50%) scale(1)}
+#finaleBox.heart-morph{opacity:0;transform:translateY(-50%) scale(1.06)}
 #fTitle{font:700 clamp(28px,6vw,78px)/1.05 var(--serif);letter-spacing:.07em;
   background:linear-gradient(180deg,var(--gold-1),var(--gold-2) 48%,var(--gold-3));
   -webkit-background-clip:text;background-clip:text;color:transparent}
@@ -69,6 +70,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   text-shadow:0 0 14px rgba(0,0,0,.95);transition:opacity .25s ease}
 #fWish.out{opacity:0}
 #fPS{margin-top:.6em;font:400 clamp(20px,2.6vw,32px)/1.2 var(--script);color:var(--gold-2)}
+#heartNote{position:absolute;left:0;right:0;bottom:calc(12.5vh + env(safe-area-inset-bottom,0px));z-index:8;text-align:center;
+  font:italic 600 clamp(16px,2.1vw,25px)/1.4 var(--italic);color:#ffd6e5;padding:0 24px;
+  text-shadow:0 0 16px rgba(255,95,155,.65),0 2px 10px #000;pointer-events:none;opacity:0;
+  transform:translateY(8px);transition:opacity .45s ease,transform .45s ease}
+#heartNote.show{opacity:1;transform:translateY(0)}
 body.finale #titleBox{opacity:0;transform:translateY(-8px)}
 body.finale #cards{opacity:0;transform:scale(1.03)}
 body.finale #jarWrap,body.finale #caption{opacity:0}
@@ -80,13 +86,14 @@ body.finale #jarWrap,body.finale #caption{opacity:0}
   font:500 13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#d8cfb6;opacity:.8;padding:0 230px;
   text-shadow:0 0 8px #000;pointer-events:none;transition:opacity .2s ease}
 #hint.zoom-hide{opacity:0}
-#cam{position:absolute;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9;
+#cam{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px));z-index:9;
   width:210px;height:120px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.25);background:#000;display:none}
 #cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 #cam.on{display:block}
 #cam .dot{position:absolute;right:8px;top:8px;width:9px;height:9px;border-radius:50%;background:#555;z-index:2}
 #cam.pinch .dot{background:#ffd36a}
 #cam.fist .dot{background:#ff5a5a}
+#cam.heart .dot{background:#ff7eb6;box-shadow:0 0 8px #ff5fa2}
 #tools{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9;
   display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
 #tools button,#tools label{font:500 12px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#efe4c4;
@@ -110,7 +117,7 @@ body.finale #jarWrap,body.finale #caption{opacity:0}
 
 @media (max-width:640px){
   #cam{width:168px;height:96px}
-  #hint{padding:0 16px;bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+  #hint{padding:0 16px;bottom:calc(4.2vh + env(safe-area-inset-bottom,0px))}
 }
 </style>
 </head>
@@ -140,6 +147,7 @@ body.finale #jarWrap,body.finale #caption{opacity:0}
     <p id="fWish"></p>
     <p id="fPS"></p>
   </div>
+  <p id="heartNote"></p>
 
   <div id="flash"></div>
   <canvas id="fx"></canvas>
@@ -174,59 +182,58 @@ const CONFIG = {
   finaleTitle: "MERRY CHRISTMAS",
   bgmFile: "QUERRY.mp3",
   photos: [
-    "photo1.JPG",
-    "photo2.JPG",
-    "photo3.JPG",
-    "photo4.JPG",
-    "photo5.JPG",
-    "photo6.JPG",
-    "photo7.JPG",
-    "photo8.JPG",
-    "photo9.JPG",
-    "photo10.JPG",
-    "photo11.JPG",
-    "photo12.JPG",
-    "photo13.JPG",
-    "photo14.JPG",
-    "photo15.JPG",
-    "photo16.JPG",
-    "photo17.JPG",
-    "photo18.JPG",
-    "photo19.JPG",
-    "photo20.JPG",
-    "photo21.JPG",
-    "photo22.JPG",
-    "photo23.JPG",
-    "photo24.JPG",
-    "photo25.JPG",
-    "photo26.JPG"
+    "IMG_3332.JPG",
+    "IMG_3333.JPG",
+    "IMG_3335.JPG",
+    "IMG_3337.JPG",
+    "IMG_3338.JPG",
+    "IMG_3340.JPG",
+    "IMG_E3272.JPG",
+    "IMG_E3273.JPG",
+    "IMG_E3274.JPG",
+    "IMG_E3277.JPG",
+    "IMG_E3278.JPG",
+    "IMG_E3279.JPG",
+    "IMG_E3280.JPG",
+    "IMG_E3281.JPG",
+    "IMG_E3283.JPG",
+    "IMG_E3323.JPG",
+    "IMG_E3329.JPG",
+    "IMG_E3330.JPG",
+    "IMG_E3341.JPG",
+    "IMG_E3342.JPG",
+    "IMG_E3343.JPG",
+    "IMG_E3344.JPG",
+    "IMG_E3348.JPG",
+    "IMG_E3349.JPG",
+    "IMG_E3350.JPG"
   ],
   captions: [
-    "Chú thích ảnh 1",
-    "Chú thích ảnh 2",
+    "Minh hồi bé nè",
+    "Ảnh này bao nhiêu tuổi á, đứng sắp cao bằng cái quạt rùi",
     "Chú thích ảnh 3",
-    "Chú thích ảnh 4",
-    "Chú thích ảnh 5",
-    "Chú thích ảnh 6",
-    "Chú thích ảnh 7",
-    "Chú thích ảnh 8",
-    "Chú thích ảnh 9",
-    "Chú thích ảnh 10",
-    "Chú thích ảnh 11",
-    "Chú thích ảnh 12",
-    "Chú thích ảnh 13",
-    "Chú thích ảnh 14",
-    "Chú thích ảnh 15",
-    "Chú thích ảnh 16",
-    "Chú thích ảnh 17",
-    "Chú thích ảnh 18",
-    "Chú thích ảnh 19",
-    "Chú thích ảnh 20",
-    "Chú thích ảnh 21",
-    "Chú thích ảnh 22",
-    "Chú thích ảnh 23",
-    "Chú thích ảnh 24",
-    "Chú thích ảnh 25"
+    "Tớ ko biết ai đang bế Minh á",
+    "Bức này tớ đoán là mama bế đko ?",
+    "Ảnh này cậu đi tập văn nghệ hả",
+    "Thêm một góc nữa không cần diễn vẫn đẹp",
+    "Đang suy tính nước đi tiếp theo",
+    "Tấm này bí ẩn quá ta",
+    "Cười thế này chắc nghĩ ra trò gì nghịc rùii",
+    "Bạt chế độ mèo con tinh nghịch",
+    "Chiếc đêm này êm nhất đây",
+    "Lật nhẹ một góc mộng mơ",
+    "Nhìn thẳng vào ống kính dễ xiêu lòng lắm",
+    "Ảnh này mới đi ăn đám cưới nè",
+    "Đổi vai từ mẫu ảnh qua cầm máy luôn",
+    "Khi nào dẫn tớ đi tô tượng với nhé",
+    "Cậu có niềm đam mê với tô tượng hả?",
+    "Thêm một góc xinh nè",
+    "Siuuuuu",
+    "Sweetwear cùng nền gaffiti vẫn chill",
+    "Càng lướt càng nhiều ảnh đẹp",
+    "Dịu dàng quá trời nè",
+    "Khúc này nhìn xinh xỉu",
+    "Chốt bằng 1 tấm thật đẹp"
   ],
   jarLines: [
     "Tạo ngón tay OK rồi kéo để xoay mọi mặt ngôi nhà 3D",
@@ -239,12 +246,13 @@ const CONFIG = {
     "Nắm tay lại để bắn pháo hoa nhé"
   ],
   wishes: [
-    "Chúc bạn một mùa Giáng sinh ấm áp, bình an và ngập tràn tiếng cười.",
-    "Mong năm mới mang đến thật nhiều sức khoẻ, may mắn và những điều bất ngờ dễ thương.",
-    "Cảm ơn vì đã luôn là một phần đẹp đẽ trong những kỷ niệm của mình.",
-    "Giáng sinh vui vẻ, và hẹn gặp bạn ở những mùa pháo hoa tiếp theo!"
+    "Giáng sinh an lành nhé Minh, chúc cậu một mùa đông thật ấm áp, bình yên và lúc nào cũng giữ được nụ cười rạng rỡ nhất.",
+    "Dù tụi mình chỉ mới quen và trò chuyện chưa lâu, nhưng mà tớ cũng rất vui",
+    "Món quà nhỏ này là tất cả sự chân thành mà tớ chuẩn bị, mong cậu nhận tấm lòng này của tớ nhé, chinn nhũi Minh nhiều lắm 🥺✨",
+    "Pháo hoa đang rực rỡ rồi nè, hi vọng Minh cho tớ một cơ hội sửa sai nhé 🎆✨💖"
   ],
-  ps: "P.S. Bạn là món quà đặc biệt nhất của mình ✨"
+  ps: "Giáng sinh vui vẻ nhé Minh, mong mọi điều lấp lánh nhất sẽ luôn đến với cậu ✨🎄",
+  heartCaption: "Gửi Minh tất cả sự chân thành của tớ ✨💖"
 };
 
 (() => {
@@ -259,13 +267,14 @@ const fx = $('#fx'), fctx = fx.getContext('2d');
 const wrap = $('#jarWrap'), glowEl = $('#jarGlow'), houseEl = $('#house3d'), openHouseBtn = $('#openHouseBtn');
 const cardsEl = $('#cards'), captionEl = $('#caption'), flashEl = $('#flash');
 const hintEl = $('#hint'), t2 = $('#t2');
-const finaleBox = $('#finaleBox'), fWish = $('#fWish');
+const finaleBox = $('#finaleBox'), fWish = $('#fWish'), heartNoteEl = $('#heartNote');
 const vid = $('#vid'), camBox = $('#cam'), camc = $('#camc'), cctx = camc.getContext('2d');
 
 $('#t1').textContent = CONFIG.title;
 t2.textContent = CONFIG.subtitle;
 $('#fTitle').textContent = CONFIG.finaleTitle;
 $('#fPS').textContent = CONFIG.ps;
+heartNoteEl.textContent = CONFIG.heartCaption || '';
 
 let W = 0, H = 0, DPR = 1;
 function resize() {
@@ -275,6 +284,7 @@ function resize() {
   bctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   fctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   layoutCards();
+  if (heartMorph.active) rebuildHeartTargets();
 }
 
 const sound = (() => {
@@ -372,6 +382,24 @@ const sound = (() => {
         const g = ac.createGain(); g.gain.value = .25 * v;
         s.connect(f); f.connect(g); g.connect(master); s.start(t);
       } catch (e) {}
+    },
+    chime() {
+      if (!ac || !on || !master) return;
+      try {
+        const t = ac.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t + idx * .07);
+          g.gain.setValueAtTime(.0001, t + idx * .07);
+          g.gain.exponentialRampToValueAtTime(.08, t + idx * .07 + .04);
+          g.gain.exponentialRampToValueAtTime(.0001, t + idx * .07 + .75);
+          osc.connect(g); g.connect(master);
+          osc.start(t + idx * .07);
+          osc.stop(t + idx * .07 + .8);
+        });
+      } catch (e) {}
     }
   };
 })();
@@ -421,6 +449,237 @@ let targetHouseAz = 0, targetHouseElev = 72;
 let rotY = 0, rotX = .1, tRotY = 0, tRotX = .1, vY = 0, vX = 0, vSmooth = 0, dragging = false;
 let lineIdx = 0, lineTimer = 0, wishIdx = -1, zoomHideTimer = null;
 
+/* --- Hiệu ứng hạt chữ biến thành trái tim khi kết 2 bàn tay --- */
+const heartMorph = {
+  active: false,
+  amount: 0,
+  target: 0,
+  particles: [],
+  origins: [],
+  targets: [],
+  palette: [
+    [345, 92, 68],
+    [332, 95, 74],
+    [355, 88, 64],
+    [42, 98, 72],
+    [320, 85, 78]
+  ]
+};
+
+function heartPoint(t, scale, cx, cy) {
+  const x = 16 * Math.pow(Math.sin(t), 3);
+  const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+  return {
+    x: cx + x * scale,
+    y: cy - y * scale
+  };
+}
+
+function sampleTextPoints() {
+  const off = document.createElement('canvas');
+  off.width = Math.max(320, Math.floor(W));
+  off.height = Math.max(240, Math.floor(H));
+  const octx = off.getContext('2d');
+  octx.clearRect(0, 0, off.width, off.height);
+  octx.fillStyle = '#fff';
+  octx.textAlign = 'center';
+  octx.textBaseline = 'middle';
+
+  const boxRect = finaleBox.getBoundingClientRect();
+  const hasVisibleBox = boxRect.width > 40 && boxRect.height > 40;
+  const cx = off.width * 0.5;
+  const baseCy = hasVisibleBox ? (boxRect.top + boxRect.height * 0.5) : off.height * 0.48;
+
+  const titleText = ($('#fTitle').textContent || CONFIG.finaleTitle || 'MERRY CHRISTMAS').trim();
+  const wishText = (fWish.textContent || CONFIG.wishes[0] || '').trim();
+  const psText = ($('#fPS').textContent || CONFIG.ps || '').trim();
+
+  const titleSize = clamp(Math.min(off.width * 0.06, 76), 26, 76);
+  octx.font = `700 ${titleSize}px Cinzel, Georgia, serif`;
+  octx.fillText(titleText, cx, baseCy - titleSize * 1.15);
+
+  const wishSize = clamp(Math.min(off.width * 0.022, 24), 14, 24);
+  octx.font = `italic 600 ${wishSize}px "Cormorant Garamond", Georgia, serif`;
+  const words = wishText.split(/\s+/).filter(Boolean);
+  const lines = [];
+  let curLine = '';
+  const maxLineW = Math.min(off.width * 0.78, 680);
+  for (const w of words) {
+    const test = curLine ? curLine + ' ' + w : w;
+    if (octx.measureText(test).width > maxLineW && curLine) {
+      lines.push(curLine);
+      curLine = w;
+    } else {
+      curLine = test;
+    }
+  }
+  if (curLine) lines.push(curLine);
+  lines.slice(0, 3).forEach((ln, idx) => {
+    octx.fillText(ln, cx, baseCy + idx * (wishSize * 1.45));
+  });
+
+  if (psText) {
+    const psSize = clamp(Math.min(off.width * 0.028, 32), 18, 32);
+    octx.font = `400 ${psSize}px "Great Vibes", cursive`;
+    octx.fillText(psText, cx, baseCy + Math.max(lines.length, 1) * (wishSize * 1.45) + psSize * 1.05);
+  }
+
+  const img = octx.getImageData(0, 0, off.width, off.height).data;
+  const step = off.width < 640 ? 4 : 5;
+  const pts = [];
+  for (let y = 0; y < off.height; y += step) {
+    for (let x = 0; x < off.width; x += step) {
+      if (img[(y * off.width + x) * 4 + 3] > 95) {
+        pts.push({ x, y });
+      }
+    }
+  }
+  if (pts.length < 180) {
+    for (let i = 0; i < 420; i++) {
+      pts.push({ x: cx + rnd(-220, 220), y: baseCy + rnd(-90, 90) });
+    }
+  }
+  // Giới hạn tối đa ~900 hạt để chạy mượt trên cả laptop lẫn iPhone
+  if (pts.length > 900) {
+    const sampled = [];
+    const stride = pts.length / 900;
+    for (let i = 0; i < 900; i++) sampled.push(pts[Math.floor(i * stride)]);
+    return sampled;
+  }
+  return pts;
+}
+
+function buildHeartTargets(count) {
+  const cx = W * 0.5;
+  const cy = H * 0.46;
+  const scale = Math.min(W, H) * (W < 640 ? 0.0175 : 0.0195);
+  const arr = new Array(count);
+  for (let i = 0; i < count; i++) {
+    // 78% hạt tạo viền trái tim dày phát sáng, 22% rải nhẹ bên trong tạo chiều sâu
+    const isOutline = (i % 5 !== 0);
+    const t = (i / count) * Math.PI * 2 + rnd(-0.02, 0.02);
+    const radial = isOutline ? rnd(0.92, 1.06) : Math.sqrt(rnd(0.15, 0.92));
+    const pt = heartPoint(t, scale * radial, cx, cy);
+    arr[i] = {
+      x: pt.x + rnd(-2.5, 2.5),
+      y: pt.y + rnd(-2.5, 2.5),
+      t,
+      radial,
+      isOutline
+    };
+  }
+  return arr;
+}
+
+function rebuildHeartTargets() {
+  if (!heartMorph.particles.length) return;
+  heartMorph.targets = buildHeartTargets(heartMorph.particles.length);
+}
+
+function activateHeartMorph() {
+  if (stage !== 'finale') return;
+  if (!heartMorph.active) {
+    const origins = sampleTextPoints();
+    const targets = buildHeartTargets(origins.length);
+    heartMorph.origins = origins;
+    heartMorph.targets = targets;
+    heartMorph.particles = origins.map((o, i) => {
+      const col = heartMorph.palette[i % heartMorph.palette.length];
+      return {
+        x: o.x,
+        y: o.y,
+        vx: rnd(-65, 65),
+        vy: rnd(-85, 45),
+        size: rnd(1.5, 3.2),
+        hue: col[0] + rnd(-6, 6),
+        sat: col[1],
+        lit: col[2],
+        phase: rnd(0, 6.283),
+        speed: rnd(2.2, 4.5)
+      };
+    });
+    sound.chime();
+  }
+  heartMorph.active = true;
+  heartMorph.target = 1;
+  finaleBox.classList.add('heart-morph');
+  heartNoteEl.classList.add('show');
+  setHint();
+}
+
+function deactivateHeartMorph() {
+  if (!heartMorph.active && heartMorph.target === 0) return;
+  heartMorph.target = 0;
+  finaleBox.classList.remove('heart-morph');
+  heartNoteEl.classList.remove('show');
+  setHint();
+}
+
+function resetHeartMorphImmediate() {
+  heartMorph.active = false;
+  heartMorph.amount = 0;
+  heartMorph.target = 0;
+  heartMorph.particles = [];
+  heartMorph.origins = [];
+  heartMorph.targets = [];
+  finaleBox.classList.remove('heart-morph');
+  heartNoteEl.classList.remove('show');
+}
+
+function updateAndDrawHeart(dt) {
+  if (!heartMorph.active && heartMorph.amount <= 0.001) return;
+  const rate = heartMorph.target > heartMorph.amount ? 2.1 : 2.8;
+  heartMorph.amount = lerp(heartMorph.amount, heartMorph.target, 1 - Math.exp(-dt * rate));
+
+  if (heartMorph.target === 0 && heartMorph.amount < 0.03) {
+    resetHeartMorphImmediate();
+    return;
+  }
+
+  const m = heartMorph.amount;
+  const pulse = 1 + Math.sin(time * 3.4) * 0.045 * m;
+  const cx = W * 0.5, cy = H * 0.46;
+
+  fctx.save();
+  fctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < heartMorph.particles.length; i++) {
+    const p = heartMorph.particles[i];
+    const o = heartMorph.origins[i];
+    const tg = heartMorph.targets[i];
+
+    // Khi m ở khoảng giữa (0.15 -> 0.85), hạt bung xoáy nhẹ như bụi phép rồi tụ vào hình trái tim
+    const swirl = Math.sin(m * Math.PI) * 28;
+    const swirlX = Math.cos(time * 2.2 + p.phase) * swirl;
+    const swirlY = Math.sin(time * 2.2 + p.phase) * swirl;
+
+    const tx = cx + (tg.x - cx) * pulse + Math.cos(time * p.speed + p.phase) * 1.8 * m;
+    const ty = cy + (tg.y - cy) * pulse + Math.sin(time * p.speed + p.phase) * 1.8 * m;
+
+    const destX = lerp(o.x, tx, m) + swirlX;
+    const destY = lerp(o.y, ty, m) + swirlY;
+
+    p.x = lerp(p.x, destX, 1 - Math.exp(-dt * 9.5));
+    p.y = lerp(p.y, destY, 1 - Math.exp(-dt * 9.5));
+
+    const twinkle = 0.65 + 0.35 * Math.sin(time * p.speed * 1.6 + p.phase);
+    const alpha = clamp(m * 1.35) * twinkle;
+    const r = p.size * (0.85 + 0.35 * twinkle);
+
+    fctx.fillStyle = `hsla(${p.hue}, ${p.sat}%, ${p.lit}%, ${alpha.toFixed(3)})`;
+    fctx.beginPath();
+    fctx.arc(p.x, p.y, r, 0, 6.283);
+    fctx.fill();
+
+    if (tg.isOutline && i % 3 === 0) {
+      fctx.fillStyle = `hsla(${p.hue}, 100%, 86%, ${(alpha * 0.32).toFixed(3)})`;
+      fctx.beginPath();
+      fctx.arc(p.x, p.y, r * 2.3, 0, 6.283);
+      fctx.fill();
+    }
+  }
+  fctx.restore();
+}
+
 function setZoomTextHidden(hidden) {
   captionEl.classList.toggle('zoom-hide', hidden);
   hintEl.classList.toggle('zoom-hide', hidden);
@@ -464,12 +723,15 @@ houseEl.addEventListener('camera-change', () => {
 
 function setHint() {
   const mouse = !handMode;
+  const finaleHint = mouse
+    ? (heartMorph.target > 0 ? 'Nhấn phím H để chữ hiện lại · phím B để quay về ảnh' : 'Nhấn phím H để ghép chữ thành trái tim · phím B để quay về ảnh')
+    : (heartMorph.target > 0 ? 'Đang kết trái tim từ lời chúc ✨ · giơ 2 ngón tạo chữ "Hi" để quay về ảnh' : 'Giơ 2 bàn tay kết trái tim để biến lời chúc thành trái tim ✨ · giơ 2 ngón "Hi" để quay về ảnh');
   const txt = {
     start: '',
     jar: mouse ? 'Kéo nhà 3D mọi hướng (cả trên/dưới) · cuộn để zoom · bấm "Mở thư viện ảnh"' : 'Tạo ngón tay OK rồi kéo để xoay mọi mặt ngôi nhà · giơ 2 ngón tạo chữ "Hi" để mở ảnh',
     opening: '',
     gallery: mouse ? 'Kéo mọi hướng để chọn ảnh · phím F để bắn pháo' : 'Chụm tay rồi kéo mọi hướng để chọn ảnh · nắm tay hoặc chụm 2 tay để bắn pháo',
-    finale: mouse ? 'Nhấn "Chơi lại" hoặc phím B để quay về ảnh' : 'Giơ 2 ngón tạo chữ "Hi" để quay về ảnh'
+    finale: finaleHint
   };
   hintEl.textContent = txt[stage] || '';
 }
@@ -503,6 +765,7 @@ function enterGallery() {
 function startFinale() {
   if (stage !== 'gallery') return;
   stage = 'finale'; stageT = 0; wishIdx = 0;
+  resetHeartMorphImmediate();
   document.body.classList.add('finale');
   fw.on = true; fw.t = 0; fw.next = .55; fw.rays = [];
   fWish.textContent = CONFIG.wishes[0] || ''; fWish.classList.remove('out');
@@ -512,12 +775,14 @@ function startFinale() {
 function backToGallery() {
   if (stage !== 'finale') return;
   stage = 'gallery'; stageT = 0;
+  resetHeartMorphImmediate();
   document.body.classList.remove('finale'); finaleBox.classList.remove('show');
   fw.on = false; fw.sparks = []; fw.rays = []; fctx.clearRect(0, 0, W, H);
   lineIdx = 0; captionEl.textContent = CONFIG.galleryLines[0]; captionEl.classList.remove('out');
   setHint();
 }
 function resetAll() {
+  resetHeartMorphImmediate();
   document.body.classList.remove('finale'); finaleBox.classList.remove('show');
   fw.on = false; fw.sparks = []; fw.rays = []; fctx.clearRect(0, 0, W, H);
   galleryT0 = Infinity; focusIdx = -1; vY = 0; vX = 0;
@@ -581,36 +846,39 @@ function burst(x, y, type) {
   sound.boom(.7);
 }
 function drawFx(dt) {
-  if (!fw.on) return;
-  fw.t += dt;
+  if (!fw.on && !heartMorph.active && heartMorph.amount <= 0.001) return;
   fctx.globalCompositeOperation = 'destination-out';
   fctx.fillStyle = 'rgba(0,0,0,.28)'; fctx.fillRect(0, 0, W, H);
-  fctx.globalCompositeOperation = 'lighter';
-  fctx.lineCap = 'round';
-  for (let i = fw.rays.length - 1; i >= 0; i--) {
-    const r = fw.rays[i]; r.t += dt;
-    if (r.t < 0) continue;
-    if (r.t > 1.8) { fw.rays.splice(i, 1); continue; }
-    const e1 = 1 - Math.pow(1 - clamp(r.t / .7), 3), e0 = 1 - Math.pow(1 - clamp((r.t - .2) / 1.1), 3);
-    const al = clamp(1 - r.t / 1.8), c = Math.cos(r.a), s = Math.sin(r.a);
-    fctx.strokeStyle = `hsla(${r.hue},100%,${r.l}%,${al})`; fctx.lineWidth = r.w;
-    fctx.beginPath(); fctx.moveTo(r.cx + c * r.R * e0, r.cy + s * r.R * e0); fctx.lineTo(r.cx + c * r.R * e1, r.cy + s * r.R * e1); fctx.stroke();
+  if (fw.on) {
+    fw.t += dt;
+    fctx.globalCompositeOperation = 'lighter';
+    fctx.lineCap = 'round';
+    for (let i = fw.rays.length - 1; i >= 0; i--) {
+      const r = fw.rays[i]; r.t += dt;
+      if (r.t < 0) continue;
+      if (r.t > 1.8) { fw.rays.splice(i, 1); continue; }
+      const e1 = 1 - Math.pow(1 - clamp(r.t / .7), 3), e0 = 1 - Math.pow(1 - clamp((r.t - .2) / 1.1), 3);
+      const al = clamp(1 - r.t / 1.8), c = Math.cos(r.a), s = Math.sin(r.a);
+      fctx.strokeStyle = `hsla(${r.hue},100%,${r.l}%,${al})`; fctx.lineWidth = r.w;
+      fctx.beginPath(); fctx.moveTo(r.cx + c * r.R * e0, r.cy + s * r.R * e0); fctx.lineTo(r.cx + c * r.R * e1, r.cy + s * r.R * e1); fctx.stroke();
+    }
+    fw.next -= dt;
+    if (fw.next <= 0) {
+      burst(rnd(W * .16, W * .84), rnd(H * .14, H * .46), Math.random() < .3 ? 'ring' : 'peony');
+      fw.next = heartMorph.target > 0 ? rnd(1.05, 1.65) : rnd(.65, 1.15);
+    }
+    for (let i = fw.sparks.length - 1; i >= 0; i--) {
+      const p = fw.sparks[i]; p.life += dt;
+      if (p.life > p.max) { fw.sparks.splice(i, 1); continue; }
+      const d = Math.exp(-dt * 1.8);
+      p.vx *= d; p.vy = p.vy * d + p.g * dt;
+      p.px = p.x; p.py = p.y; p.x += p.vx * dt; p.y += p.vy * dt;
+      const a = clamp(1 - p.life / p.max);
+      fctx.strokeStyle = `hsla(${p.hue},${p.s}%,${p.l}%,${a})`; fctx.lineWidth = p.w * (.5 + a * .5);
+      fctx.beginPath(); fctx.moveTo(p.px, p.py); fctx.lineTo(p.x, p.y); fctx.stroke();
+    }
   }
-  fw.next -= dt;
-  if (fw.next <= 0) {
-    burst(rnd(W * .16, W * .84), rnd(H * .14, H * .46), Math.random() < .3 ? 'ring' : 'peony');
-    fw.next = rnd(.65, 1.15);
-  }
-  for (let i = fw.sparks.length - 1; i >= 0; i--) {
-    const p = fw.sparks[i]; p.life += dt;
-    if (p.life > p.max) { fw.sparks.splice(i, 1); continue; }
-    const d = Math.exp(-dt * 1.8);
-    p.vx *= d; p.vy = p.vy * d + p.g * dt;
-    p.px = p.x; p.py = p.y; p.x += p.vx * dt; p.y += p.vy * dt;
-    const a = clamp(1 - p.life / p.max);
-    fctx.strokeStyle = `hsla(${p.hue},${p.s}%,${p.l}%,${a})`; fctx.lineWidth = p.w * (.5 + a * .5);
-    fctx.beginPath(); fctx.moveTo(p.px, p.py); fctx.lineTo(p.x, p.y); fctx.stroke();
-  }
+  updateAndDrawHeart(dt);
   fctx.globalCompositeOperation = 'source-over';
 }
 
@@ -718,6 +986,7 @@ openHouseBtn.addEventListener('click', e => { e.stopPropagation(); if (stage ===
 window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (k === 'f') { if (stage === 'gallery') startFinale(); else if (stage === 'finale') backToGallery(); }
+  if (k === 'h' && stage === 'finale') { if (heartMorph.target > 0) deactivateHeartMorph(); else activateHeartMorph(); }
   if (k === 'b') backToGallery();
   if (k === 'r') resetAll();
   if (k === ' ' && stage === 'jar') openJar();
@@ -741,9 +1010,33 @@ $('#bVolUp').addEventListener('click', () => {
 });
 $('#bReset').addEventListener('click', resetAll);
 
-const hand = { have: false, x: .5, y: .5, pinch: false, pinchT: 0, hiT: 0, fistT: 0, seen: 0, lastT: 0 };
+const hand = { have: false, x: .5, y: .5, pinch: false, pinchT: 0, hiT: 0, fistT: 0, heartT: 0, seen: 0, lastT: 0 };
 let landmarker = null, lastVidTime = -1, cooldown = 0;
 const d2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+function detectTwoHandHeart(hs) {
+  if (hs.length < 2) return false;
+  const h1 = hs[0], h2 = hs[1];
+  const s1 = d2(h1[0], h1[9]) || 1e-3;
+  const s2 = d2(h2[0], h2[9]) || 1e-3;
+  const s = (s1 + s2) * 0.5;
+  if (s < 0.03) return false;
+
+  // Hai đầu ngón trỏ (8) chụm gần nhau ở đỉnh tim và hai đầu ngón cái (4) chụm gần nhau ở đáy tim
+  const idxDist = d2(h1[8], h2[8]) / s;
+  const thumbDist = d2(h1[4], h2[4]) / s;
+  if (idxDist > 0.72 || thumbDist > 0.85) return false;
+
+  // Đỉnh tim (trung điểm 2 ngón trỏ) phải nằm cao hơn đáy tim (trung điểm 2 ngón cái) trong hệ tọa độ ảnh (y nhỏ hơn là cao hơn)
+  const topY = (h1[8].y + h2[8].y) * 0.5;
+  const botY = (h1[4].y + h2[4].y) * 0.5;
+  const heightNorm = (botY - topY) / s;
+  if (heightNorm < 0.25) return false;
+
+  // Hai lòng bàn tay tách sang hai bên trái - phải để tạo lòng trái tim
+  const spanX = Math.abs(h1[5].x - h2[5].x) / s;
+  return spanX > 0.55;
+}
 
 async function initHands() {
   const status = $('#status');
@@ -770,9 +1063,46 @@ function trackHands(now) {
   const t = now / 1000, dt = Math.min(.1, t - hand.lastT || .033); hand.lastT = t;
   cctx.clearRect(0, 0, camc.width, camc.height);
 
-  if (hs.length >= 2) {
+  // Vẽ khung xương các bàn tay lên preview camera để người dùng dễ căn chỉnh cử chỉ
+  for (const hlm of hs) {
+    cctx.fillStyle = '#9fe0ff';
+    for (const p of hlm) {
+      cctx.beginPath();
+      cctx.arc(p.x * camc.width, p.y * camc.height, 2.2, 0, 6.283);
+      cctx.fill();
+    }
+  }
+
+  // Ở màn cuối (finale): nhận diện 2 bàn tay kết trái tim để biến các dòng chữ thành hạt ghép thành trái tim
+  const isTwoHandHeart = detectTwoHandHeart(hs);
+  camBox.classList.toggle('heart', isTwoHandHeart);
+  if (stage === 'finale') {
+    if (isTwoHandHeart) {
+      hand.heartT += dt;
+      // Nối phát sáng giữa 2 đầu ngón trỏ & 2 đầu ngón cái trên preview
+      cctx.strokeStyle = '#ff7eb6';
+      cctx.lineWidth = 2;
+      cctx.beginPath();
+      cctx.moveTo(hs[0][8].x * camc.width, hs[0][8].y * camc.height);
+      cctx.lineTo(hs[1][8].x * camc.width, hs[1][8].y * camc.height);
+      cctx.moveTo(hs[0][4].x * camc.width, hs[0][4].y * camc.height);
+      cctx.lineTo(hs[1][4].x * camc.width, hs[1][4].y * camc.height);
+      cctx.stroke();
+
+      if (hand.heartT > 0.25 && heartMorph.target === 0) {
+        activateHeartMorph();
+      }
+      return;
+    } else {
+      hand.heartT = 0;
+    }
+  } else {
+    hand.heartT = 0;
+  }
+
+  if (hs.length >= 2 && stage === 'gallery' && cooldown <= 0) {
     const s = ((d2(hs[0][0], hs[0][9]) + d2(hs[1][0], hs[1][9])) / 2) || 1e-3;
-    if (d2(hs[0][8], hs[1][8]) / s < .75 && d2(hs[0][4], hs[1][4]) / s < 1.25 && stage === 'gallery' && cooldown <= 0) {
+    if (d2(hs[0][8], hs[1][8]) / s < .75 && d2(hs[0][4], hs[1][4]) / s < 1.25) {
       startFinale(); cooldown = 2; return;
     }
   }
@@ -780,7 +1110,7 @@ function trackHands(now) {
   const lm = hs[0];
   if (!lm) {
     if (t - hand.seen > .25) { hand.have = false; hand.pinch = false; hand.hiT = 0; hand.fistT = 0; hand.pinchT = 0; releaseDrag(); }
-    camBox.classList.remove('pinch', 'fist'); return;
+    camBox.classList.remove('pinch', 'fist', 'heart'); return;
   }
   hand.seen = t;
   const pts = [0, 5, 9, 13, 17].map(i => lm[i]);
@@ -841,11 +1171,11 @@ function frame(now) {
     lineTimer += dt;
     if (lineTimer > 4.2) { lineTimer = 0; lineIdx++; setCaption(stage === 'jar' ? CONFIG.jarLines : CONFIG.galleryLines); }
   }
-  if (stage === 'finale' && stageT > 3.8) {
+  if (stage === 'finale' && stageT > 3.8 && !heartMorph.active) {
     const i = Math.floor((stageT - 3.8) / 4.8) % CONFIG.wishes.length;
     if (i !== wishIdx) {
       wishIdx = i; fWish.classList.add('out');
-      setTimeout(() => { if (stage === 'finale') { fWish.textContent = CONFIG.wishes[i]; fWish.classList.remove('out'); } }, 220);
+      setTimeout(() => { if (stage === 'finale' && !heartMorph.active) { fWish.textContent = CONFIG.wishes[i]; fWish.classList.remove('out'); } }, 220);
     }
   }
   renderJar(dt); renderCards(dt); drawBg(dt); drawFx(dt);
