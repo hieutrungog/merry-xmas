@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Xmas · Interactive House</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Great+Vibes&display=swap" rel="stylesheet">
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+<style>
+:root{
+  --gold-1:#fff1bd; --gold-2:#e9c46a; --gold-3:#b8892f;
+  --ink:#04060f; --snow:#f4f8ff;
+  --script:"Great Vibes","Snell Roundhand","Apple Chancery",cursive;
+  --serif:"Cinzel","Trajan Pro","Times New Roman",serif;
+  --italic:"Cormorant Garamond","Georgia",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--ink);overflow:hidden;color:var(--snow);
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#stage{position:fixed;inset:0;touch-action:none;
+  background:radial-gradient(120% 90% at 50% 38%,#0d1431 0%,#060a1c 45%,#02030a 100%);overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#bg{z-index:0}
+#fx{z-index:7;pointer-events:none}
+
+#titleBox{position:absolute;left:0;right:0;top:calc(4vh + env(safe-area-inset-top,0px));text-align:center;z-index:3;
+  transition:opacity .25s ease,transform .25s ease;pointer-events:none}
+#t1{font:400 clamp(40px,6vw,78px)/1 var(--script);
+  background:linear-gradient(180deg,var(--gold-1),var(--gold-2) 50%,var(--gold-3));
+  -webkit-background-clip:text;background-clip:text;color:transparent;padding:.05em .2em}
+#t2{margin-top:.2em;font:600 clamp(9px,1vw,12px)/1 var(--serif);letter-spacing:.5em;text-indent:.5em;color:#e9d9ad;opacity:.85;
+  transition:opacity .25s ease}
+
+#jarWrap{position:absolute;left:50%;top:50%;z-index:2;--s:1;width:100vw;height:100vh;
+  transform:translate(-50%,-50%) scale(var(--s));transform-origin:center center;
+  transition:opacity .3s ease;cursor:grab;overflow:visible;will-change:transform,opacity}
+#jarWrap:active{cursor:grabbing}
+#jarGlow{position:absolute;left:50%;top:50%;width:min(70vw,540px);aspect-ratio:1;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(255,226,160,.4) 0%,rgba(255,200,120,.14) 38%,rgba(255,180,90,0) 66%);
+  mix-blend-mode:screen;pointer-events:none;opacity:0}
+#house3d{width:100%;height:100%;display:block;--poster-color:transparent;background:transparent}
+#openHouseBtn{position:absolute;left:50%;bottom:calc(18vh + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+  font:600 11px/1 var(--serif);letter-spacing:.18em;color:#201505;padding:9px 18px;border-radius:999px;border:0;
+  background:linear-gradient(180deg,#ffeaa6,#e2b85a);box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer;white-space:nowrap;z-index:3}
+
+#cards{position:absolute;inset:0;z-index:4;pointer-events:none;transition:opacity .25s ease,transform .25s ease}
+.card{position:absolute;left:50%;top:50%;width:var(--cw);opacity:0;will-change:transform,opacity}
+.pol{background:#f8f5ee;padding:5% 5% 0;border-radius:2px;box-shadow:0 4px 12px rgba(0,0,0,.55)}
+.card.hot .pol{box-shadow:0 0 14px 3px rgba(255,244,214,.4),0 6px 16px rgba(0,0,0,.6)}
+.pol .ph{display:block;width:100%;aspect-ratio:4/5;background-size:cover;background-position:center;background-color:#222}
+.pol .cap{display:block;height:0;padding-bottom:26%;position:relative}
+.pol .cap span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font:400 clamp(7px,0.9vw,10px)/1 var(--script);color:#3a2d28;white-space:nowrap}
+
+#caption{position:absolute;left:0;right:0;bottom:calc(10.5vh + env(safe-area-inset-bottom,0px));z-index:5;text-align:center;
+  font:italic 500 clamp(14px,1.7vw,21px)/1.4 var(--italic);color:#f1e6c8;padding:0 24px;
+  text-shadow:0 0 12px rgba(0,0,0,.9);transition:opacity .2s ease;pointer-events:none;min-height:1.4em}
+#caption.out,#caption.zoom-hide{opacity:0}
+
+#finaleBox{position:absolute;left:0;right:0;top:50%;z-index:6;text-align:center;padding:0 24px;pointer-events:none;
+  opacity:0;transform:translateY(-48%) scale(.98);transition:opacity .35s ease,transform .35s ease}
+#finaleBox.show{opacity:1;transform:translateY(-50%) scale(1)}
+#fTitle{font:700 clamp(28px,6vw,78px)/1.05 var(--serif);letter-spacing:.07em;
+  background:linear-gradient(180deg,var(--gold-1),var(--gold-2) 48%,var(--gold-3));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+#fWish{margin:1.1em auto 0;max-width:680px;min-height:3.2em;font:italic 600 clamp(15px,2vw,24px)/1.5 var(--italic);color:#f6ecd0;
+  text-shadow:0 0 14px rgba(0,0,0,.95);transition:opacity .25s ease}
+#fWish.out{opacity:0}
+#fPS{margin-top:.6em;font:400 clamp(20px,2.6vw,32px)/1.2 var(--script);color:var(--gold-2)}
+body.finale #titleBox{opacity:0;transform:translateY(-8px)}
+body.finale #cards{opacity:0;transform:scale(1.03)}
+body.finale #jarWrap,body.finale #caption{opacity:0}
+
+#flash{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 55%,#fff 0%,rgba(255,238,200,.75) 35%,rgba(255,220,150,0) 72%)}
+
+#hint{position:absolute;left:0;right:0;bottom:calc(4.2vh + env(safe-area-inset-bottom,0px));z-index:8;text-align:center;
+  font:500 13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#d8cfb6;opacity:.8;padding:0 230px;
+  text-shadow:0 0 8px #000;pointer-events:none;transition:opacity .2s ease}
+#hint.zoom-hide{opacity:0}
+#cam{position:absolute;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9;
+  width:210px;height:120px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.25);background:#000;display:none}
+#cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#cam.on{display:block}
+#cam .dot{position:absolute;right:8px;top:8px;width:9px;height:9px;border-radius:50%;background:#555;z-index:2}
+#cam.pinch .dot{background:#ffd36a}
+#cam.fist .dot{background:#ff5a5a}
+#tools{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9;
+  display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+#tools button,#tools label{font:500 12px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#efe4c4;
+  padding:9px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(10,14,32,.65);cursor:pointer;display:none;white-space:nowrap}
+#tools.ready button,#tools.ready label{display:inline-flex;align-items:center;justify-content:center}
+.volGroup{display:none;align-items:center;gap:4px}
+#tools.ready .volGroup{display:inline-flex}
+#tools .volStep{padding:9px 10px;min-width:30px}
+#tools .volLabel{cursor:default;pointer-events:none;padding:9px 10px}
+
+#intro{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  background:radial-gradient(120% 90% at 50% 40%,rgba(10,16,40,.94),rgba(2,3,10,.99));transition:opacity .35s ease}
+#intro.gone{opacity:0;pointer-events:none}
+#intro h1{font:400 clamp(44px,8vw,96px)/1 var(--script);
+  background:linear-gradient(180deg,var(--gold-1),var(--gold-2) 50%,var(--gold-3));-webkit-background-clip:text;background-clip:text;color:transparent;padding:.05em .2em}
+#start{font:600 14px/1 var(--serif);letter-spacing:.2em;color:#201505;padding:16px 30px;border-radius:999px;border:0;cursor:pointer;
+  background:linear-gradient(180deg,#ffeaa6,#e2b85a)}
+#start:disabled{opacity:.6;cursor:progress}
+#mouseMode{background:none;border:0;color:#b9b19a;font:500 13px/1 system-ui,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+#status{min-height:1.4em;font:500 13px/1.5 system-ui,sans-serif;color:#cfc6ab;text-align:center;padding:0 24px;max-width:520px}
+
+@media (max-width:640px){
+  #cam{width:168px;height:96px}
+  #hint{padding:0 16px;bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="bg"></canvas>
+
+  <div id="titleBox">
+    <h1 id="t1">Merry Xmas</h1>
+    <p id="t2">INTERACTIVE HOUSE</p>
+  </div>
+
+  <div id="jarWrap" role="button" aria-label="Mở nhà Giáng sinh" tabindex="0">
+    <div id="jarGlow"></div>
+    <model-viewer id="house3d" src="christmas_gingerbread_house.glb" alt="Mô hình 3D nhà Giáng sinh"
+      camera-controls shadow-intensity="1" camera-orbit="0deg 72deg 245%"
+      min-camera-orbit="-Infinity 1deg 125%" max-camera-orbit="Infinity 179deg 360%" interaction-prompt="none">
+    </model-viewer>
+    <button id="openHouseBtn" type="button">Mở thư viện ảnh</button>
+  </div>
+
+  <div id="cards"></div>
+  <div id="caption"></div>
+
+  <div id="finaleBox">
+    <h2 id="fTitle">MERRY CHRISTMAS</h2>
+    <p id="fWish"></p>
+    <p id="fPS"></p>
+  </div>
+
+  <div id="flash"></div>
+  <canvas id="fx"></canvas>
+
+  <div id="hint"></div>
+  <div id="cam"><video id="vid" playsinline muted></video><canvas id="camc" width="210" height="120"></canvas><i class="dot"></i></div>
+  <div id="tools">
+    <label for="musicFile" title="Chọn file nhạc từ máy">Thay nhạc</label>
+    <button id="bSound" type="button">Âm thanh: bật</button>
+    <div class="volGroup">
+      <button id="bVolDown" class="volStep" type="button" title="Giảm âm lượng">-</button>
+      <button id="bVolVal" class="volLabel" type="button" tabindex="-1">80%</button>
+      <button id="bVolUp" class="volStep" type="button" title="Tăng âm lượng">+</button>
+    </div>
+    <button id="bReset" type="button">Chơi lại</button>
+  </div>
+  <input id="musicFile" type="file" accept="audio/*" hidden>
+
+  <div id="intro">
+    <h1>Merry Xmas</h1>
+    <button id="start" type="button">BẮT ĐẦU · BẬT CAMERA</button>
+    <button id="mouseMode" type="button">Hoặc chơi bằng chuột / chạm</button>
+    <p id="status">Cho phép dùng camera để điều khiển bằng tay. Hình ảnh chỉ xử lý ngay trên máy của bạn.</p>
+  </div>
+</div>
+
+<script>
+const CONFIG = {
+  title: "Merry Xmas",
+  subtitle: "INTERACTIVE HOUSE",
+  gallerySubtitle: "MEMORY PHOTO GALLERY",
+  finaleTitle: "MERRY CHRISTMAS",
+  bgmFile: "QUERRY.mp3",
+  photos: [
+    "photo1.JPG",
+    "photo2.JPG",
+    "photo3.JPG",
+    "photo4.JPG",
+    "photo5.JPG",
+    "photo6.JPG",
+    "photo7.JPG",
+    "photo8.JPG",
+    "photo9.JPG",
+    "photo10.JPG",
+    "photo11.JPG",
+    "photo12.JPG",
+    "photo13.JPG",
+    "photo14.JPG",
+    "photo15.JPG",
+    "photo16.JPG",
+    "photo17.JPG",
+    "photo18.JPG",
+    "photo19.JPG",
+    "photo20.JPG",
+    "photo21.JPG",
+    "photo22.JPG",
+    "photo23.JPG",
+    "photo24.JPG",
+    "photo25.JPG",
+    "photo26.JPG"
+  ],
+  captions: [
+    "Chú thích ảnh 1",
+    "Chú thích ảnh 2",
+    "Chú thích ảnh 3",
+    "Chú thích ảnh 4",
+    "Chú thích ảnh 5",
+    "Chú thích ảnh 6",
+    "Chú thích ảnh 7",
+    "Chú thích ảnh 8",
+    "Chú thích ảnh 9",
+    "Chú thích ảnh 10",
+    "Chú thích ảnh 11",
+    "Chú thích ảnh 12",
+    "Chú thích ảnh 13",
+    "Chú thích ảnh 14",
+    "Chú thích ảnh 15",
+    "Chú thích ảnh 16",
+    "Chú thích ảnh 17",
+    "Chú thích ảnh 18",
+    "Chú thích ảnh 19",
+    "Chú thích ảnh 20",
+    "Chú thích ảnh 21",
+    "Chú thích ảnh 22",
+    "Chú thích ảnh 23",
+    "Chú thích ảnh 24",
+    "Chú thích ảnh 25"
+  ],
+  jarLines: [
+    "Tạo ngón tay OK rồi kéo để xoay mọi mặt ngôi nhà 3D",
+    "Giơ 2 ngón tạo chữ \"Hi\" để qua phần xem ảnh",
+    "Mỗi bông tuyết rơi là một lời chúc nhỏ gửi đến bạn"
+  ],
+  galleryLines: [
+    "Những khoảnh khắc đẹp nhất của năm, gom lại ở đây",
+    "Chụm tay rồi kéo để xoay vòng kỷ niệm",
+    "Nắm tay lại để bắn pháo hoa nhé"
+  ],
+  wishes: [
+    "Chúc bạn một mùa Giáng sinh ấm áp, bình an và ngập tràn tiếng cười.",
+    "Mong năm mới mang đến thật nhiều sức khoẻ, may mắn và những điều bất ngờ dễ thương.",
+    "Cảm ơn vì đã luôn là một phần đẹp đẽ trong những kỷ niệm của mình.",
+    "Giáng sinh vui vẻ, và hẹn gặp bạn ở những mùa pháo hoa tiếp theo!"
+  ],
+  ps: "P.S. Bạn là món quà đặc biệt nhất của mình ✨"
+};
+
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, k) => a + (b - a) * k;
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+const stageEl = $('#stage'), bg = $('#bg'), bctx = bg.getContext('2d');
+const fx = $('#fx'), fctx = fx.getContext('2d');
+const wrap = $('#jarWrap'), glowEl = $('#jarGlow'), houseEl = $('#house3d'), openHouseBtn = $('#openHouseBtn');
+const cardsEl = $('#cards'), captionEl = $('#caption'), flashEl = $('#flash');
+const hintEl = $('#hint'), t2 = $('#t2');
+const finaleBox = $('#finaleBox'), fWish = $('#fWish');
+const vid = $('#vid'), camBox = $('#cam'), camc = $('#camc'), cctx = camc.getContext('2d');
+
+$('#t1').textContent = CONFIG.title;
+t2.textContent = CONFIG.subtitle;
+$('#fTitle').textContent = CONFIG.finaleTitle;
+$('#fPS').textContent = CONFIG.ps;
+
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 1.25);
+  W = window.innerWidth; H = window.innerHeight;
+  for (const c of [bg, fx]) { c.width = W * DPR; c.height = H * DPR; }
+  bctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  fctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  layoutCards();
+}
+
+const sound = (() => {
+  let ac = null, master = null, on = true, vol = .8, started = false;
+  let customAudio = null, customSrc = null, useCustom = false;
+  let bgm = null;
+
+  function bindLoop(el) {
+    el.loop = true;
+    el.addEventListener('ended', () => {
+      if (!on) return;
+      el.currentTime = 0;
+      el.play().catch(() => {});
+    });
+  }
+
+  if (CONFIG.bgmFile) {
+    bgm = new Audio(encodeURI(CONFIG.bgmFile));
+    bgm.preload = 'auto';
+    bindLoop(bgm);
+    bgm.addEventListener('error', () => { bgm = null; });
+  }
+
+  function applyVol() {
+    const eff = on ? vol : 0;
+    if (master && ac) master.gain.setTargetAtTime(eff, ac.currentTime, .02);
+    if (customAudio) customAudio.volume = eff;
+    if (bgm) bgm.volume = eff;
+    $('#bVolVal').textContent = Math.round(vol * 100) + '%';
+  }
+
+  function syncPlayer() {
+    const eff = on ? vol : 0;
+    if (useCustom && customAudio) {
+      customAudio.volume = eff;
+      if (on) customAudio.play().catch(() => {});
+      else customAudio.pause();
+    } else if (bgm) {
+      bgm.volume = eff;
+      if (on) bgm.play().catch(() => {});
+      else bgm.pause();
+    }
+  }
+
+  return {
+    init() {
+      if (started) return; started = true;
+      try {
+        ac = new (window.AudioContext || window.webkitAudioContext)();
+        master = ac.createGain(); master.connect(ac.destination);
+        applyVol();
+        if (ac.state === 'suspended') ac.resume().catch(() => {});
+      } catch (e) { ac = null; master = null; }
+      syncPlayer();
+    },
+    toggle() {
+      on = !on;
+      applyVol();
+      syncPlayer();
+      return on;
+    },
+    stepVol(delta) {
+      vol = clamp(Math.round((vol + delta) * 100) / 100, 0, 1);
+      if (vol > 0 && !on) on = true;
+      applyVol();
+      syncPlayer();
+      return { on, vol };
+    },
+    setTrack(file) {
+      if (!file || !file.type.startsWith('audio/')) return false;
+      if (bgm) { bgm.pause(); bgm.currentTime = 0; }
+      if (customSrc) URL.revokeObjectURL(customSrc);
+      customSrc = URL.createObjectURL(file);
+      if (!customAudio) {
+        customAudio = new Audio();
+        bindLoop(customAudio);
+        customAudio.addEventListener('error', () => { useCustom = false; });
+      }
+      customAudio.src = customSrc;
+      customAudio.currentTime = 0;
+      useCustom = true;
+      if (!on) on = true;
+      applyVol();
+      customAudio.play().catch(() => {});
+      return true;
+    },
+    boom(v = 1) {
+      if (!ac || !on || !master) return;
+      try {
+        const t = ac.currentTime, len = Math.floor(ac.sampleRate * .45);
+        const buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+        const s = ac.createBufferSource(); s.buffer = buf;
+        const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 500;
+        const g = ac.createGain(); g.gain.value = .25 * v;
+        s.connect(f); f.connect(g); g.connect(master); s.start(t);
+      } catch (e) {}
+    }
+  };
+})();
+
+let photoSrcs = CONFIG.photos.slice();
+let cards = [];
+let CW = 110, Rx = 400, Ry = 300, Rz = 380;
+
+function layoutCards() {
+  CW = clamp(Math.min(W, H) * .125, 66, 128);
+  cardsEl.style.setProperty('--cw', CW + 'px');
+  Rx = W * (W < 700 ? .46 : .40);
+  Ry = H * .38;
+  Rz = Math.min(W, H) * .5;
+}
+
+function buildCards() {
+  cardsEl.innerHTML = ''; cards = [];
+  const n = photoSrcs.length;
+  for (let i = 0; i < n; i++) {
+    const y = 1 - (i + .5) / n * 2, r = Math.sqrt(1 - y * y), th = i * 2.399963;
+    const el = document.createElement('div'); el.className = 'card';
+    const pol = document.createElement('div'); pol.className = 'pol';
+    const ph = document.createElement('div'); ph.className = 'ph';
+    const src = photoSrcs[i] || '';
+    ph.style.backgroundImage = src ? `url("${src}")` : 'none';
+    if (src && !src.startsWith('data:') && !src.startsWith('blob:')) {
+      const probe = new Image();
+      probe.onerror = () => console.warn('[god\'] Không tải được ảnh:', src);
+      probe.src = src;
+    }
+    const cap = document.createElement('div'); cap.className = 'cap';
+    const sp = document.createElement('span');
+    sp.textContent = CONFIG.captions[i] || "";
+    cap.append(sp); pol.append(ph, cap); el.append(pol); cardsEl.append(el);
+    cards.push({ el, ux: Math.cos(th) * r, uy: y, uz: Math.sin(th) * r, rr: rnd(.8, 1.02), rz: rnd(-15, 15), sel: 0, vis: false });
+  }
+}
+
+let stage = 'start', stageT = 0, time = 0, galleryT0 = Infinity, burstDone = false, handMode = false;
+const J = { s: 1, glow: .35, flash: 0 };
+const INITIAL_HOUSE_DIST = 245;
+const MIN_HOUSE_DIST = 125;
+const MAX_HOUSE_DIST = 360;
+let houseAz = 0, houseElev = 72, houseDist = INITIAL_HOUSE_DIST;
+let targetHouseAz = 0, targetHouseElev = 72;
+let rotY = 0, rotX = .1, tRotY = 0, tRotX = .1, vY = 0, vX = 0, vSmooth = 0, dragging = false;
+let lineIdx = 0, lineTimer = 0, wishIdx = -1, zoomHideTimer = null;
+
+function setZoomTextHidden(hidden) {
+  captionEl.classList.toggle('zoom-hide', hidden);
+  hintEl.classList.toggle('zoom-hide', hidden);
+}
+function triggerZoomHide() {
+  if (stage !== 'jar') return;
+  setZoomTextHidden(true);
+  clearTimeout(zoomHideTimer);
+  zoomHideTimer = setTimeout(() => setZoomTextHidden(false), 750);
+}
+function syncHouseOrbit() {
+  houseEl.setAttribute('camera-orbit', `${houseAz.toFixed(2)}deg ${houseElev.toFixed(2)}deg ${houseDist.toFixed(0)}%`);
+}
+function applyHouseOrbit(dAzDeg, dElevDeg) {
+  targetHouseAz = (targetHouseAz + dAzDeg) % 360;
+  targetHouseElev = clamp(targetHouseElev + dElevDeg, 1, 179);
+}
+function stepHouseOrbit(dt) {
+  if (stage !== 'jar') return;
+  const k = 1 - Math.exp(-dt * 24);
+  const nextAz = lerp(houseAz, targetHouseAz, k);
+  const nextElev = clamp(lerp(houseElev, targetHouseElev, k), 1, 179);
+  if (Math.abs(nextAz - houseAz) > .01 || Math.abs(nextElev - houseElev) > .01) {
+    houseAz = nextAz;
+    houseElev = nextElev;
+    syncHouseOrbit();
+  }
+}
+houseEl.addEventListener('camera-change', () => {
+  if (stage !== 'jar') return;
+  const orb = houseEl.getCameraOrbit();
+  if (orb && Number.isFinite(orb.radius)) {
+    const pct = clamp(orb.radius * 100, MIN_HOUSE_DIST, MAX_HOUSE_DIST);
+    if (Math.abs(pct - houseDist) > 1.2) triggerZoomHide();
+    const az = (orb.theta * 180) / Math.PI;
+    const el = clamp((orb.phi * 180) / Math.PI, 1, 179);
+    houseAz = az; houseElev = el; houseDist = pct;
+    if (!hand.pinch) { targetHouseAz = az; targetHouseElev = el; }
+  }
+});
+
+function setHint() {
+  const mouse = !handMode;
+  const txt = {
+    start: '',
+    jar: mouse ? 'Kéo nhà 3D mọi hướng (cả trên/dưới) · cuộn để zoom · bấm "Mở thư viện ảnh"' : 'Tạo ngón tay OK rồi kéo để xoay mọi mặt ngôi nhà · giơ 2 ngón tạo chữ "Hi" để mở ảnh',
+    opening: '',
+    gallery: mouse ? 'Kéo mọi hướng để chọn ảnh · phím F để bắn pháo' : 'Chụm tay rồi kéo mọi hướng để chọn ảnh · nắm tay hoặc chụm 2 tay để bắn pháo',
+    finale: mouse ? 'Nhấn "Chơi lại" hoặc phím B để quay về ảnh' : 'Giơ 2 ngón tạo chữ "Hi" để quay về ảnh'
+  };
+  hintEl.textContent = txt[stage] || '';
+}
+function setCaption(arr) {
+  captionEl.classList.add('out');
+  setTimeout(() => { captionEl.textContent = arr[lineIdx % arr.length]; captionEl.classList.remove('out'); }, 180);
+}
+
+function startJar() {
+  stage = 'jar'; stageT = 0; lineIdx = 0; lineTimer = 0;
+  houseAz = targetHouseAz = 0; houseElev = targetHouseElev = 72; houseDist = INITIAL_HOUSE_DIST;
+  setZoomTextHidden(false); syncHouseOrbit();
+  wrap.style.pointerEvents = 'auto'; openHouseBtn.style.display = 'inline-block';
+  t2.textContent = CONFIG.subtitle; captionEl.textContent = CONFIG.jarLines[0];
+  setHint(); $('#tools').classList.add('ready');
+}
+function openJar() {
+  if (stage !== 'jar') return;
+  stage = 'opening'; stageT = 0; burstDone = false;
+  clearTimeout(zoomHideTimer); setZoomTextHidden(false);
+  openHouseBtn.style.display = 'none'; captionEl.classList.add('out'); setHint();
+}
+function enterGallery() {
+  stage = 'gallery'; stageT = 0; galleryT0 = time;
+  wrap.style.pointerEvents = 'none';
+  tRotY = rotY = rnd(0, 6.28); tRotX = rotX = .1; vY = 0; vX = 0; focusIdx = -1;
+  t2.textContent = CONFIG.gallerySubtitle; t2.style.opacity = .85;
+  lineIdx = 0; lineTimer = 0; captionEl.textContent = CONFIG.galleryLines[0]; captionEl.classList.remove('out');
+  setHint();
+}
+function startFinale() {
+  if (stage !== 'gallery') return;
+  stage = 'finale'; stageT = 0; wishIdx = 0;
+  document.body.classList.add('finale');
+  fw.on = true; fw.t = 0; fw.next = .55; fw.rays = [];
+  fWish.textContent = CONFIG.wishes[0] || ''; fWish.classList.remove('out');
+  finaleBox.classList.add('show');
+  spawnRays(); burst(W * .5, H * .34, 'peony'); sound.boom(1.1); setHint();
+}
+function backToGallery() {
+  if (stage !== 'finale') return;
+  stage = 'gallery'; stageT = 0;
+  document.body.classList.remove('finale'); finaleBox.classList.remove('show');
+  fw.on = false; fw.sparks = []; fw.rays = []; fctx.clearRect(0, 0, W, H);
+  lineIdx = 0; captionEl.textContent = CONFIG.galleryLines[0]; captionEl.classList.remove('out');
+  setHint();
+}
+function resetAll() {
+  document.body.classList.remove('finale'); finaleBox.classList.remove('show');
+  fw.on = false; fw.sparks = []; fw.rays = []; fctx.clearRect(0, 0, W, H);
+  galleryT0 = Infinity; focusIdx = -1; vY = 0; vX = 0;
+  cards.forEach(c => { c.sel = 0; c.vis = false; c.op = null; c.el.style.opacity = 0; });
+  Object.assign(J, { s: 1, glow: .35, flash: 0 });
+  t2.style.opacity = .85; startJar();
+}
+
+const stars = Array.from({ length: 36 }, () => ({ x: Math.random(), y: Math.random(), r: rnd(.4, 1.2), p: rnd(0, 6.28), s: rnd(.6, 2) }));
+const flakes = Array.from({ length: 45 }, () => ({ x: Math.random(), y: Math.random(), r: rnd(.7, 2.2), vy: rnd(14, 42), ph: rnd(0, 6.28), a: rnd(.35, .9) }));
+let burstSnow = [];
+function snowBurst() {
+  const cx = W / 2, cy = H * .5;
+  for (let i = 0; i < 40; i++) {
+    const a = rnd(0, 6.283), sp = rnd(140, 720);
+    burstSnow.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 50, r: rnd(.8, 3.2), life: 0, max: rnd(1.1, 2) });
+  }
+}
+function drawBg(dt) {
+  bctx.clearRect(0, 0, W, H);
+  for (const s of stars) {
+    bctx.globalAlpha = .35 + .5 * Math.abs(Math.sin(time * s.s + s.p));
+    bctx.fillStyle = '#fff'; bctx.beginPath(); bctx.arc(s.x * W, s.y * H, s.r, 0, 6.283); bctx.fill();
+  }
+  bctx.fillStyle = '#fff';
+  const wind = Math.sin(time * .3) * 10 + rotYSpeed * 35;
+  for (const f of flakes) {
+    f.y += f.vy * dt / H; f.x += (Math.sin(time * .8 + f.ph) * 8 + wind) * dt / W;
+    if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); }
+    if (f.x > 1.02) f.x = -.02; if (f.x < -.02) f.x = 1.02;
+    bctx.globalAlpha = f.a; bctx.beginPath(); bctx.arc(f.x * W, f.y * H, f.r, 0, 6.283); bctx.fill();
+  }
+  for (let i = burstSnow.length - 1; i >= 0; i--) {
+    const p = burstSnow[i]; p.life += dt;
+    if (p.life > p.max) { burstSnow.splice(i, 1); continue; }
+    const d = Math.exp(-dt * 2); p.vx *= d; p.vy = p.vy * d + 80 * dt;
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    bctx.globalAlpha = clamp(1 - p.life / p.max) * .9;
+    bctx.beginPath(); bctx.arc(p.x, p.y, p.r, 0, 6.283); bctx.fill();
+  }
+  bctx.globalAlpha = 1;
+}
+
+const fw = { on: false, t: 0, next: 0, sparks: [], rays: [] };
+function spawnRays() {
+  const cx = W / 2, cy = H * .36, R = Math.min(W, H) * .55;
+  for (let i = 0; i < 60; i++) {
+    fw.rays.push({ cx, cy, a: rnd(0, 6.283), R: R * rnd(.35, 1), w: rnd(.6, 1.5), t: -rnd(0, .06), hue: rnd(40, 54), l: rnd(65, 88) });
+  }
+}
+function burst(x, y, type) {
+  if (fw.sparks.length > 140) return;
+  const gold = Math.random() < .65;
+  const base = gold ? [rnd(38, 50), 100, rnd(62, 72)] : [[350, 90, 62], [200, 90, 70], [130, 70, 62], [300, 80, 72]][Math.floor(Math.random() * 4)];
+  const N = type === 'ring' ? 28 : 40;
+  for (let i = 0; i < N; i++) {
+    const a = type === 'ring' ? i / N * 6.283 : rnd(0, 6.283);
+    const sp = type === 'ring' ? 240 : rnd(70, 330);
+    fw.sparks.push({ x, y, px: x, py: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0, max: rnd(1, 1.7), g: 95, hue: base[0] + rnd(-5, 5), s: base[1], l: base[2], w: rnd(1.1, 2.2) });
+  }
+  sound.boom(.7);
+}
+function drawFx(dt) {
+  if (!fw.on) return;
+  fw.t += dt;
+  fctx.globalCompositeOperation = 'destination-out';
+  fctx.fillStyle = 'rgba(0,0,0,.28)'; fctx.fillRect(0, 0, W, H);
+  fctx.globalCompositeOperation = 'lighter';
+  fctx.lineCap = 'round';
+  for (let i = fw.rays.length - 1; i >= 0; i--) {
+    const r = fw.rays[i]; r.t += dt;
+    if (r.t < 0) continue;
+    if (r.t > 1.8) { fw.rays.splice(i, 1); continue; }
+    const e1 = 1 - Math.pow(1 - clamp(r.t / .7), 3), e0 = 1 - Math.pow(1 - clamp((r.t - .2) / 1.1), 3);
+    const al = clamp(1 - r.t / 1.8), c = Math.cos(r.a), s = Math.sin(r.a);
+    fctx.strokeStyle = `hsla(${r.hue},100%,${r.l}%,${al})`; fctx.lineWidth = r.w;
+    fctx.beginPath(); fctx.moveTo(r.cx + c * r.R * e0, r.cy + s * r.R * e0); fctx.lineTo(r.cx + c * r.R * e1, r.cy + s * r.R * e1); fctx.stroke();
+  }
+  fw.next -= dt;
+  if (fw.next <= 0) {
+    burst(rnd(W * .16, W * .84), rnd(H * .14, H * .46), Math.random() < .3 ? 'ring' : 'peony');
+    fw.next = rnd(.65, 1.15);
+  }
+  for (let i = fw.sparks.length - 1; i >= 0; i--) {
+    const p = fw.sparks[i]; p.life += dt;
+    if (p.life > p.max) { fw.sparks.splice(i, 1); continue; }
+    const d = Math.exp(-dt * 1.8);
+    p.vx *= d; p.vy = p.vy * d + p.g * dt;
+    p.px = p.x; p.py = p.y; p.x += p.vx * dt; p.y += p.vy * dt;
+    const a = clamp(1 - p.life / p.max);
+    fctx.strokeStyle = `hsla(${p.hue},${p.s}%,${p.l}%,${a})`; fctx.lineWidth = p.w * (.5 + a * .5);
+    fctx.beginPath(); fctx.moveTo(p.px, p.py); fctx.lineTo(p.x, p.y); fctx.stroke();
+  }
+  fctx.globalCompositeOperation = 'source-over';
+}
+
+function renderJar(dt) {
+  stepHouseOrbit(dt);
+  const k = 1 - Math.exp(-dt * 10);
+  if (stage === 'jar' || stage === 'start') {
+    J.s = lerp(J.s, 1, k); J.glow = lerp(J.glow, .38 + .06 * Math.sin(time * 2.2), k); J.flash = lerp(J.flash, 0, k);
+    wrap.style.opacity = stage === 'start' ? 0 : 1;
+  } else if (stage === 'opening') {
+    const t = stageT, a = clamp(t / .65);
+    J.s = 1 + .22 * a; J.glow = .35 + 1.1 * a;
+    J.flash = t > .45 ? Math.sin(clamp((t - .45) / .4) * Math.PI) : 0;
+    wrap.style.opacity = clamp(1 - clamp((t - .35) / .45)).toFixed(3);
+    if (t > .45 && !burstDone) { burstDone = true; snowBurst(); }
+    if (t >= .85) enterGallery();
+  } else {
+    J.s = .5; J.glow = 0; J.flash = 0; wrap.style.opacity = 0;
+  }
+  wrap.style.setProperty('--s', J.s.toFixed(4));
+  glowEl.style.opacity = clamp(J.glow * .8).toFixed(3);
+  flashEl.style.opacity = clamp(J.flash).toFixed(3);
+}
+
+let rotYSpeed = 0, focusIdx = -1;
+function renderCards(dt) {
+  if (stage === 'start' || stage === 'jar' || stage === 'finale') return;
+  const kk = 1 - Math.exp(-dt * 18), prevY = rotY;
+  rotY = lerp(rotY, tRotY, kk); rotX = lerp(rotX, tRotX, kk);
+  rotYSpeed = (rotY - prevY) / Math.max(dt, 1e-3);
+  vSmooth = lerp(vSmooth, Math.abs(rotYSpeed), 1 - Math.exp(-dt * 10));
+
+  const cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
+  const F = 1100, midY = H * .55, centerRadius = Math.max(Rx * .68, Math.min(W, H) * .36);
+  const proj = new Array(cards.length);
+  let best = 0, bestScore = -1e9;
+
+  for (let i = 0; i < cards.length; i++) {
+    const c = cards[i];
+    const x = c.ux * c.rr * Rx, y = c.uy * c.rr * Ry * 1.05, z = c.uz * c.rr * Rz;
+    const x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
+    const y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
+    const p = F / (F - z2), px = x1 * p, py = y2 * p;
+    const distNorm = Math.hypot(px, py) / centerRadius;
+    const prox = z2 > -Rz * .35 ? clamp(1 - distNorm * .78) * clamp((z2 / Rz + .45) / 1.35) : 0;
+    const score = z2 - Math.hypot(px, py) * .35;
+    proj[i] = [px, py, z2, p, x1, prox, score];
+    if (score > bestScore) { bestScore = score; best = i; }
+  }
+
+  if (focusIdx < 0 || focusIdx >= cards.length || (best !== focusIdx && proj[best][6] > proj[focusIdx][6] + Rz * .015)) {
+    focusIdx = best;
+  }
+
+  const ks = 1 - Math.exp(-dt * 14), still = vSmooth < .85;
+  for (let i = 0; i < cards.length; i++) {
+    const c = cards[i], pr = proj[i], [px, py, z2, p, x1, prox] = pr;
+    const targetSel = i === focusIdx ? Math.max(.76, prox) : prox * .48;
+    c.sel = lerp(c.sel, targetSel, ks);
+    const a = clamp((time - galleryT0) / .35);
+    if (a <= 0) { if (c.vis) { c.el.style.opacity = 0; c.op = null; c.vis = false; } continue; }
+    c.vis = true;
+    const depth = clamp((z2 + Rz) / (2 * Rz)), sel = c.sel;
+    const fxp = px * (1 - .78 * sel) * a, fyp = py * (1 - .78 * sel) * a;
+    const sc = lerp(p * (.66 + depth * .5), 2.3, sel) * Math.max(a, .1);
+    const tilt = clamp(x1 / Rx, -1, 1) * -24 * (1 - sel);
+    c.el.style.transform = `translate3d(${fxp.toFixed(1)}px,${(fyp + (midY - H / 2)).toFixed(1)}px,0) translate(-50%,-50%) scale(${sc.toFixed(3)}) rotate(${(c.rz * (1 - sel)).toFixed(1)}deg) perspective(700px) rotateY(${tilt.toFixed(1)}deg)`;
+    const op = (clamp(.42 + depth * .75) * a).toFixed(3);
+    if (op !== c.op) { c.op = op; c.el.style.opacity = op; }
+    const zi = Math.round(depth * 100 + sel * 1000);
+    if (zi !== c.zi) { c.zi = zi; c.el.style.zIndex = zi; }
+    const hot = sel > .6 && still;
+    if (hot !== c.hot) { c.hot = hot; c.el.classList.toggle('hot', hot); }
+  }
+}
+
+const drag = { on: false, ax: 0, ay: 0, arY: 0, arX: 0, px: 0, py: 0, pt: 0 };
+function dragStart(x, y, t) {
+  drag.on = true; dragging = true; drag.ax = x; drag.ay = y;
+  drag.arY = lerp(rotY, tRotY, .5); drag.arX = lerp(rotX, tRotX, .5);
+  drag.px = x; drag.py = y; drag.pt = t; vY = 0; vX = 0;
+}
+function dragMove(x, y, t) {
+  if (!drag.on) return;
+  const dt = Math.max(t - drag.pt, 1 / 120);
+  tRotY = drag.arY + (x - drag.ax) * 6.4;
+  tRotX = clamp(drag.arX - (y - drag.ay) * 4.4, -1.35, 1.35);
+  vY = lerp(vY, clamp((x - drag.px) / dt * 4.2, -6.5, 6.5), .35);
+  vX = lerp(vX, clamp(-(y - drag.py) / dt * 3.6, -4.5, 4.5), .35);
+  drag.px = x; drag.py = y; drag.pt = t;
+}
+function releaseDrag() { drag.on = false; dragging = false; }
+
+stageEl.addEventListener('pointerdown', e => {
+  if (e.target.closest('#tools,#intro,#cam,#openHouseBtn')) return;
+  if (stage === 'jar') triggerZoomHide();
+  if (stage === 'gallery') { dragStart(e.clientX / W, e.clientY / H, performance.now() / 1000); stageEl.setPointerCapture(e.pointerId); }
+});
+stageEl.addEventListener('pointermove', e => {
+  if (!drag.on || stage !== 'gallery') return;
+  dragMove(e.clientX / W, e.clientY / H, performance.now() / 1000);
+});
+['pointerup', 'pointercancel'].forEach(t => stageEl.addEventListener(t, releaseDrag));
+openHouseBtn.addEventListener('click', e => { e.stopPropagation(); if (stage === 'jar') openJar(); });
+window.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (k === 'f') { if (stage === 'gallery') startFinale(); else if (stage === 'finale') backToGallery(); }
+  if (k === 'b') backToGallery();
+  if (k === 'r') resetAll();
+  if (k === ' ' && stage === 'jar') openJar();
+});
+
+$('#musicFile').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  if (f && sound.setTrack(f)) $('#bSound').textContent = 'Âm thanh: bật';
+});
+$('#bSound').addEventListener('click', e => {
+  const on = sound.toggle();
+  e.target.textContent = 'Âm thanh: ' + (on ? 'bật' : 'tắt');
+});
+$('#bVolDown').addEventListener('click', () => {
+  const st = sound.stepVol(-.1);
+  $('#bSound').textContent = 'Âm thanh: ' + (st.on ? 'bật' : 'tắt');
+});
+$('#bVolUp').addEventListener('click', () => {
+  const st = sound.stepVol(.1);
+  $('#bSound').textContent = 'Âm thanh: ' + (st.on ? 'bật' : 'tắt');
+});
+$('#bReset').addEventListener('click', resetAll);
+
+const hand = { have: false, x: .5, y: .5, pinch: false, pinchT: 0, hiT: 0, fistT: 0, seen: 0, lastT: 0 };
+let landmarker = null, lastVidTime = -1, cooldown = 0;
+const d2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+async function initHands() {
+  const status = $('#status');
+  status.textContent = 'Đang xin quyền camera…';
+  const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240, facingMode: 'user' }, audio: false });
+  vid.srcObject = stream; await vid.play();
+  status.textContent = 'Đang tải bộ nhận diện bàn tay…';
+  const base = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+  const { FilesetResolver, HandLandmarker } = await import(base + '/vision_bundle.mjs');
+  const fileset = await FilesetResolver.forVisionTasks(base + '/wasm');
+  const make = delegate => HandLandmarker.createFromOptions(fileset, {
+    baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate },
+    runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .5, minHandPresenceConfidence: .5, minTrackingConfidence: .5
+  });
+  try { landmarker = await make('GPU'); } catch (e) { landmarker = await make('CPU'); }
+  camBox.classList.add('on');
+}
+
+function trackHands(now) {
+  if (!landmarker || vid.readyState < 2 || vid.currentTime === lastVidTime) return;
+  lastVidTime = vid.currentTime;
+  let res; try { res = landmarker.detectForVideo(vid, now); } catch (e) { return; }
+  const hs = (res && res.landmarks) || [];
+  const t = now / 1000, dt = Math.min(.1, t - hand.lastT || .033); hand.lastT = t;
+  cctx.clearRect(0, 0, camc.width, camc.height);
+
+  if (hs.length >= 2) {
+    const s = ((d2(hs[0][0], hs[0][9]) + d2(hs[1][0], hs[1][9])) / 2) || 1e-3;
+    if (d2(hs[0][8], hs[1][8]) / s < .75 && d2(hs[0][4], hs[1][4]) / s < 1.25 && stage === 'gallery' && cooldown <= 0) {
+      startFinale(); cooldown = 2; return;
+    }
+  }
+
+  const lm = hs[0];
+  if (!lm) {
+    if (t - hand.seen > .25) { hand.have = false; hand.pinch = false; hand.hiT = 0; hand.fistT = 0; hand.pinchT = 0; releaseDrag(); }
+    camBox.classList.remove('pinch', 'fist'); return;
+  }
+  hand.seen = t;
+  const pts = [0, 5, 9, 13, 17].map(i => lm[i]);
+  const rx = 1 - pts.reduce((s, p) => s + p.x, 0) / 5, ry = pts.reduce((s, p) => s + p.y, 0) / 5;
+  if (!hand.have) { hand.x = rx; hand.y = ry; hand.have = true; }
+  const prevX = hand.x, prevY = hand.y;
+  hand.x = lerp(hand.x, rx, .78); hand.y = lerp(hand.y, ry, .78);
+
+  const hsLen = d2(lm[0], lm[9]) || 1e-3;
+  const ratio = d2(lm[4], lm[8]) / hsLen;
+  const ext = [[12, 10], [16, 14], [20, 18]].filter(([a, b]) => d2(lm[a], lm[0]) > d2(lm[b], lm[0]) * 1.08).length;
+  const cur = [[12, 10], [16, 14], [20, 18]].filter(([a, b]) => d2(lm[a], lm[0]) < d2(lm[b], lm[0]) * 1.0).length;
+  const wantPinch = hand.pinch ? (ratio < .65 && ext >= 1) : (ratio < .42 && ext >= 2);
+  const idxExt = d2(lm[8], lm[0]) > d2(lm[6], lm[0]) * 1.08;
+  const midExt = d2(lm[12], lm[0]) > d2(lm[10], lm[0]) * 1.08;
+  const ringCurled = d2(lm[16], lm[0]) < d2(lm[14], lm[0]) * 1.02;
+  const pinkyCurled = d2(lm[20], lm[0]) < d2(lm[18], lm[0]) * 1.02;
+  const wantHi = !wantPinch && idxExt && midExt && ringCurled && pinkyCurled;
+  const wantFist = cur >= 3 && !wantPinch;
+
+  if (stage === 'jar' && wantPinch && !wantHi) {
+    const dx = hand.x - prevX, dy = hand.y - prevY;
+    if (Math.hypot(dx, dy) > .0002) applyHouseOrbit(dx * 540, dy * 420);
+  }
+  if (wantPinch && !hand.pinch) { hand.pinchT = 0; if (stage === 'gallery') dragStart(hand.x, hand.y, t); }
+  if (!wantPinch && hand.pinch) releaseDrag();
+  hand.pinch = wantPinch;
+  hand.hiT = wantHi ? hand.hiT + dt : 0;
+  hand.fistT = wantFist ? hand.fistT + dt : 0;
+  camBox.classList.toggle('pinch', wantPinch); camBox.classList.toggle('fist', wantFist);
+
+  if (stage === 'jar' && hand.hiT > .22) { hand.hiT = 0; openJar(); }
+  if (stage === 'finale' && hand.hiT > .22 && stageT > 1.5) { hand.hiT = 0; backToGallery(); }
+
+  if (wantPinch) {
+    hand.pinchT += dt;
+    if (stage === 'gallery' && dragging) dragMove(hand.x, hand.y, t);
+  }
+  if (stage === 'gallery' && hand.fistT > .4 && cooldown <= 0) { startFinale(); cooldown = 2; }
+
+  cctx.fillStyle = wantPinch ? '#ffd36a' : wantHi ? '#8ef5b8' : wantFist ? '#ff6b6b' : '#9fe0ff';
+  for (const p of lm) { cctx.beginPath(); cctx.arc(p.x * camc.width, p.y * camc.height, 2.4, 0, 6.283); cctx.fill(); }
+}
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.08, (now - last) / 1000); last = now;
+  time += dt; stageT += dt; if (cooldown > 0) cooldown -= dt;
+  trackHands(now);
+
+  if ((stage === 'gallery' || stage === 'finale') && !drag.on) {
+    tRotY += vY * dt; tRotX = clamp(tRotX + vX * dt, -1.35, 1.35);
+    vY *= Math.exp(-dt * 2.4); vX *= Math.exp(-dt * 4.2);
+    if (Math.abs(vY) < .015) vY = 0;
+    if (Math.abs(vX) < .01) vX = 0;
+  }
+  if (stage === 'jar' || stage === 'gallery') {
+    lineTimer += dt;
+    if (lineTimer > 4.2) { lineTimer = 0; lineIdx++; setCaption(stage === 'jar' ? CONFIG.jarLines : CONFIG.galleryLines); }
+  }
+  if (stage === 'finale' && stageT > 3.8) {
+    const i = Math.floor((stageT - 3.8) / 4.8) % CONFIG.wishes.length;
+    if (i !== wishIdx) {
+      wishIdx = i; fWish.classList.add('out');
+      setTimeout(() => { if (stage === 'finale') { fWish.textContent = CONFIG.wishes[i]; fWish.classList.remove('out'); } }, 220);
+    }
+  }
+  renderJar(dt); renderCards(dt); drawBg(dt); drawFx(dt);
+  requestAnimationFrame(frame);
+}
+
+function begin() { $('#intro').classList.add('gone'); sound.init(); startJar(); }
+$('#start').addEventListener('click', async e => {
+  const b = e.currentTarget; b.disabled = true;
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Không hỗ trợ camera');
+    await initHands(); handMode = true; begin();
+  } catch (err) {
+    handMode = false;
+    if (vid.srcObject) { vid.srcObject.getTracks().forEach(t => t.stop()); vid.srcObject = null; }
+    $('#status').textContent = 'Không bật được camera, chuyển sang chuột / chạm…';
+    setTimeout(begin, 700);
+  }
+});
+$('#mouseMode').addEventListener('click', () => { handMode = false; begin(); });
+
+window.addEventListener('resize', resize);
+resize(); buildCards();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
